@@ -15,7 +15,12 @@ import { multitenantKnex } from '../multitenant-db'
 import { searchPath } from '../pool'
 import { getSslSettings } from '../ssl'
 import { getTenantConfig, TenantMigrationStatus } from '../tenant'
-import { lastLocalMigrationName, loadMigrationFilesCached, localMigrationFiles } from './files'
+import {
+  lastLocalMigrationName,
+  loadMigrationFilesCached,
+  localMigrationFiles,
+  migrationsDirectory,
+} from './files'
 import { ProgressiveMigrations } from './progressive'
 import { DisableConcurrentIndexTransformer, MigrationTransformer } from './transformers'
 import { DBMigration } from './types'
@@ -310,7 +315,7 @@ export async function runMultitenantMigrations(): Promise<void> {
   })
   await connectAndMigrate({
     databaseUrl: multitenantDatabaseUrl,
-    migrationsDirectory: './migrations/multitenant',
+    migrationsDirectory: migrationsDirectory('multitenant'),
     migrationsTableSchema: 'public',
     shouldCreateStorageSchema: false,
     waitForLock: true,
@@ -347,7 +352,7 @@ export async function runMigrationsOnTenant({
 
   await connectAndMigrate({
     databaseUrl,
-    migrationsDirectory: './migrations/tenant',
+    migrationsDirectory: migrationsDirectory('tenant'),
     migrationsTableSchema: 'storage',
     ssl: getSslSettings({ connectionString: databaseUrl, databaseSSLRootCert }),
     shouldCreateStorageSchema: true,

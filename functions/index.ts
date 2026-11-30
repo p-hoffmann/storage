@@ -25,11 +25,9 @@ async function ensureApp() {
 
   initPromise = (async () => {
     try {
-      // Set CWD to supabase-storage root so migrations can find ./migrations/tenant
       const fnPath = Deno.env.get("TREX_FUNCTION_PATH") || ".";
       const storageRoot = fnPath + "/supabase-storage";
       console.log("[storage] Storage root:", storageRoot);
-      try { process.chdir(storageRoot); } catch (e) { console.log("[storage] chdir failed:", e.message); }
 
       // The postgres-migrations package resolves __dirname to the eszip compile path.
       // Read+write the SQL file to the expected location (copyFile is blocklisted).
@@ -46,7 +44,10 @@ async function ensureApp() {
       } catch (e) { console.log("[storage] SQL file setup:", e.message); }
 
       // Run single-tenant migrations
-      const { runMigrationsOnTenant } = await import("../dist/internal/database/migrations/index.js");
+      // The worker shares its working directory with the host process, so the
+      // migrations are located by absolute path instead of changing directory.
+      const { runMigrationsOnTenant, setMigrationsRoot } = await import("../dist/internal/database/migrations/index.js");
+      setMigrationsRoot(storageRoot + "/migrations");
       const { getConfig } = await import("../dist/config.js");
       const config = getConfig();
 

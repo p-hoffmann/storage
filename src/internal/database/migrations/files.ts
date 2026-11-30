@@ -1,5 +1,6 @@
 // Modified by Trex contributors. Original Copyright (c) 2026 Supabase, Inc.
 // See LICENSE for the original Apache-2.0 license.
+import path from 'node:path'
 import { DBMigration } from '@internal/database/migrations/types'
 import { ERRORS } from '@internal/errors'
 import { loadMigrationFiles } from 'postgres-migrations'
@@ -9,10 +10,24 @@ const { dbMigrationFreezeAt } = getConfig()
 
 export const loadMigrationFilesCached = memoizePromise(loadMigrationFiles)
 
-export const localMigrationFiles = () => loadMigrationFiles('./migrations/tenant')
+let migrationsRoot = './migrations'
+
+/**
+ * Overrides where migration files are read from. Embedding hosts that cannot
+ * rely on the process working directory set an absolute path here.
+ */
+export function setMigrationsRoot(directory: string) {
+  migrationsRoot = directory
+}
+
+export function migrationsDirectory(kind: 'tenant' | 'multitenant') {
+  return path.join(migrationsRoot, kind)
+}
+
+export const localMigrationFiles = () => loadMigrationFiles(migrationsDirectory('tenant'))
 
 export async function lastLocalMigrationName() {
-  const migrations = await loadMigrationFilesCached('./migrations/tenant')
+  const migrations = await loadMigrationFilesCached(migrationsDirectory('tenant'))
 
   if (!dbMigrationFreezeAt) {
     return migrations[migrations.length - 1].name as keyof typeof DBMigration
