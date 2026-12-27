@@ -121,6 +121,7 @@
     "typescript": "5.2.2"
   },
   "overrides": {
+    "@fastify/busboy": "^3.2.2",
     "@aws-sdk/xml-builder": {
       "fast-xml-parser": "5.5.6"
     },
