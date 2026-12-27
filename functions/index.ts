@@ -57,6 +57,13 @@ async function ensureApp() {
       });
       console.log("[storage] Migrations complete");
 
+      const { applyGrants } = await import("./grants.ts");
+      const { getSslSettings } = await import("../dist/internal/database/ssl.js");
+      await applyGrants(
+        config.databaseURL,
+        getSslSettings({ connectionString: config.databaseURL, databaseSSLRootCert: config.databaseSSLRootCert }),
+      );
+
       // Build Fastify app
       const { default: build } = await import("../dist/app.js");
       app = build({
